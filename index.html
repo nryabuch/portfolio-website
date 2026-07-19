@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bryan Chu · Portfolio</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=EB+Garamond:ital@0;1&family=Jost:wght@400;500&display=swap');
+
+  :root{
+    --bg: #f5f2ec;
+    --bg-dark: #0f0d10;
+    --dark-panel: #2a1418;
+    --text: #211f1c;
+    --text-soft: #6b6660;
+    --rose: #c98a93;
+    --rose-deep: #a85f6b;
+    --line: #ddd6cb;
+    --serif: 'Cormorant Garamond', serif;
+    --body: 'EB Garamond', serif;
+    --label: 'Jost', sans-serif;
+  }
+
+  *{ margin:0; padding:0; box-sizing:border-box; }
+  body{ background:var(--bg); color:var(--text); font-family:var(--body); overflow-x:hidden; position:relative; }
+
+  .grid-bg{
+    position:fixed; inset:0; z-index:0; pointer-events:none;
+    background-image:
+      linear-gradient(rgba(33,31,28,0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(33,31,28,0.05) 1px, transparent 1px);
+    background-size:36px 36px;
+    animation:driftGrid 30s linear infinite;
+    transition:transform 0.6s ease-out;
+  }
+  .grid-bg-lg{
+    position:fixed; inset:0; z-index:0; pointer-events:none;
+    background-image:
+      linear-gradient(rgba(200,138,147,0.09) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(200,138,147,0.09) 1px, transparent 1px);
+    background-size:180px 180px;
+    animation:driftGridReverse 65s linear infinite;
+    transition:transform 0.9s ease-out;
+  }
+  .grid-bg-diag{
+    position:fixed; inset:0; z-index:0; pointer-events:none; opacity:0.5;
+    background-image:
+      repeating-linear-gradient(45deg, rgba(33,31,28,0.035) 0 1px, transparent 1px 90px);
+    animation:driftDiag 90s linear infinite;
+    transition:transform 1.2s ease-out;
+  }
+  @keyframes driftGrid{
+    0%{ background-position:0 0, 0 0; }
+    100%{ background-position:36px 72px, 72px 36px; }
+  }
+  @keyframes driftGridReverse{
+    0%{ background-position:0 0, 0 0; }
+    100%{ background-position:-180px 90px, 90px -180px; }
+  }
+  @keyframes driftDiag{
+    0%{ background-position:0 0; }
+    100%{ background-position:400px 400px; }
+  }
+  nav, .hero, section, footer{ position:relative; z-index:2; }
+
+  /* drifting node network */
+  #nodeCanvas{
+    position:fixed; inset:0; z-index:1; pointer-events:none;
+  }
+
+  nav{
+    display:flex; justify-content:space-between; align-items:center;
+    padding:32px 56px; position:relative; z-index:10;
+  }
+  .brand{ font-family:var(--serif); font-size:26px; letter-spacing:0.06em; font-weight:600; font-style:italic; color:var(--text); }
+
+  .nav-links{ display:flex; gap:40px; list-style:none; }
+  .nav-links a{ font-family:var(--label); font-size:12px; letter-spacing:0.08em; color:var(--text-soft); text-decoration:none; }
+  .nav-links a:hover{ color:var(--text); }
+
+  .hero{
+    min-height:88vh; display:flex; flex-direction:column; justify-content:center;
+    padding:0 56px; position:relative;
+  }
+  .hero-jp{
+    position:absolute; top:12%; right:8%; font-family:var(--serif); font-size:15px;
+    letter-spacing:0.5em; color:var(--rose); opacity:0.45; writing-mode:vertical-rl;
+  }
+  .eyebrow-script{
+    font-family:var(--serif); font-style:italic; font-size:20px; color:var(--rose-deep);
+    margin-top:20px;
+  }
+  h1.title{
+    font-family:var(--serif); font-weight:500; font-size:clamp(46px,7vw,96px);
+    letter-spacing:0.02em; line-height:1.05;
+  }
+  h1.title .dim{ color:#b7b0a4; font-weight:400; }
+  .hero-cta{
+    margin-top:36px; font-family:var(--label); font-size:12px; letter-spacing:0.15em;
+    text-transform:uppercase; color:var(--text); text-decoration:none; border-bottom:1px solid var(--text);
+    padding-bottom:4px; width:fit-content;
+  }
+  .hero-status{
+    margin-top:22px;
+    font-family:var(--label); font-size:11px; letter-spacing:0.1em; text-transform:uppercase;
+    color:var(--text-soft);
+  }
+  .hero-status::before{ color:var(--rose-deep); }
+
+  section{ padding:120px 56px; max-width:1200px; margin:0 auto; position:relative; }
+
+  .divider-label{
+    font-family:var(--label); font-size:11px; letter-spacing:0.2em; text-transform:uppercase;
+    color:var(--rose-deep); display:flex; align-items:center; gap:14px; margin-bottom:36px;
+  }
+  .divider-label::before{ content:''; width:32px; height:1px; background:var(--rose-deep); }
+
+  .about p{ font-family:var(--serif); font-size:24px; font-style:italic; line-height:1.6; color:var(--text); max-width:820px; }
+  .about p em{ font-style:normal; color:var(--rose-deep); }
+
+  /* dark framework-style panel */
+  .panel-dark{
+    background:var(--bg-dark); color:#efe8e4; margin:0 -56px; padding:140px 56px;
+    position:relative; overflow:hidden; z-index:2;
+  }
+  .panel-dark::before{
+    content:''; position:absolute; inset:0; z-index:0; pointer-events:none;
+    background-image:
+      linear-gradient(rgba(240,232,228,0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(240,232,228,0.06) 1px, transparent 1px);
+    background-size:36px 36px;
+    animation:driftGrid 30s linear infinite;
+  }
+  .panel-dark::after{
+    content:''; position:absolute; inset:0; z-index:0; pointer-events:none;
+    background-image:
+      linear-gradient(rgba(200,138,147,0.12) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(200,138,147,0.12) 1px, transparent 1px);
+    background-size:180px 180px;
+    animation:driftGridReverse 65s linear infinite;
+  }
+  .panel-dark > *{ position:relative; z-index:1; }
+  .panel-inner{ max-width:1200px; margin:0 auto; }
+  .panel-dark .divider-label{ color:var(--rose); }
+  .panel-dark .divider-label::before{ background:var(--rose); }
+  .quarter-row{
+    display:flex; gap:48px; margin:40px 0 56px; flex-wrap:wrap;
+  }
+  .quarter-row .q{ font-family:var(--serif); font-size:34px; }
+  .quarter-row .q span{ display:block; font-family:var(--label); font-size:11px; color:#8a8079; margin-top:4px; }
+  .headline-block{
+    display:flex; gap:2px; margin-bottom:44px; flex-wrap:wrap;
+  }
+  .headline-block div{
+    background:var(--dark-panel); padding:34px 52px; font-family:var(--serif); font-size:clamp(32px,5vw,58px);
+  }
+  .panel-dark .quote{
+    font-family:var(--serif); font-style:italic; font-size:17px; color:#b8aca7; max-width:680px; line-height:1.8; margin-bottom:48px;
+  }
+
+  .stack-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:1px; background:var(--line); margin-top:20px; }
+  .stack-item{ background:var(--bg); padding:28px 24px; color:var(--text); }
+  .stack-item .k{ font-family:var(--label); font-size:11px; letter-spacing:0.1em; color:var(--text-soft); text-transform:uppercase; }
+  .stack-item .v{ font-family:var(--serif); font-size:20px; margin-top:6px; color:var(--text); }
+
+  /* music player */
+  .music-player{
+    position:fixed; bottom:32px; right:32px; z-index:50;
+    display:flex; align-items:center; gap:0;
+    font-family:var(--label);
+  }
+  .music-toggle{
+    width:44px; height:44px; border-radius:50%; border:1px solid var(--rose-deep);
+    background:var(--bg); display:flex; align-items:center; justify-content:center;
+    cursor:pointer; position:relative; z-index:2; flex-shrink:0;
+    transition:background 0.25s;
+  }
+  .music-toggle:hover{ background:#eee7dc; }
+  .music-toggle .bars{ display:flex; align-items:flex-end; gap:2px; height:14px; }
+  .music-toggle .bars span{
+    width:2px; background:var(--rose-deep); border-radius:1px;
+    animation:eq 0.9s ease-in-out infinite;
+  }
+  .music-toggle .bars span:nth-child(1){ height:6px; animation-delay:0s; }
+  .music-toggle .bars span:nth-child(2){ height:14px; animation-delay:0.2s; }
+  .music-toggle .bars span:nth-child(3){ height:9px; animation-delay:0.4s; }
+  .music-toggle.paused .bars span{ animation-play-state:paused; height:4px !important; }
+  @keyframes eq{ 0%,100%{ transform:scaleY(0.4); } 50%{ transform:scaleY(1); } }
+
+  .volume-panel{
+    display:flex; align-items:center; overflow:hidden;
+    max-width:0; opacity:0; transition:max-width 0.35s ease, opacity 0.25s ease;
+    background:var(--bg); border:1px solid var(--line); border-right:none;
+    height:44px; border-radius:22px 0 0 22px; margin-right:-22px;
+  }
+  .music-player:hover .volume-panel,
+  .music-player.expanded .volume-panel{
+    max-width:160px; opacity:1; padding-left:20px; padding-right:34px;
+  }
+  .volume-panel input[type=range]{
+    -webkit-appearance:none; appearance:none; width:110px; height:1px; background:var(--line); outline:none;
+  }
+  .volume-panel input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none; width:9px; height:9px; border-radius:50%;
+    background:var(--rose-deep); cursor:pointer;
+  }
+  .volume-panel input[type=range]::-moz-range-thumb{
+    width:9px; height:9px; border-radius:50%; background:var(--rose-deep); border:none; cursor:pointer;
+  }
+  .now-playing{
+    position:fixed; bottom:44px; right:88px; z-index:49;
+    font-family:var(--label); font-size:10px; letter-spacing:0.1em; text-transform:uppercase;
+    color:var(--text-soft); white-space:nowrap; opacity:0; transition:opacity 0.3s; pointer-events:none;
+  }
+  .music-player:hover + .now-playing,
+  .music-player.expanded + .now-playing{ opacity:1; }
+
+  /* custom cursor */
+  @media (pointer:fine){
+    body{ cursor:none; }
+    a, button, .toggle-btn, input, textarea, select{ cursor:none; }
+  }
+  .cursor-ring{
+    position:fixed; top:0; left:0; width:26px; height:26px; border:1px solid var(--rose-deep);
+    border-radius:50%; pointer-events:none; z-index:9999; transform:translate(-50%,-50%);
+    transition:width 0.25s ease, height 0.25s ease, background 0.25s ease, border-color 0.25s ease;
+  }
+  .cursor-ring.hovering{
+    width:44px; height:44px; background:rgba(201,138,147,0.12);
+  }
+  .cursor-dot{
+    position:fixed; top:0; left:0; width:4px; height:4px; background:var(--rose-deep);
+    border-radius:50%; pointer-events:none; z-index:9999; transform:translate(-50%,-50%);
+  }
+
+  .projects{ display:flex; flex-direction:column; }
+  .project{
+    display:grid; grid-template-columns:80px 1fr 120px; gap:32px; align-items:center;
+    padding:36px 0; border-top:1px solid var(--line);
+  }
+  .project:last-child{ border-bottom:1px solid var(--line); }
+  .project .num{ font-family:var(--serif); font-style:italic; font-size:22px; color:var(--rose-deep); }
+  .project h3{ font-family:var(--serif); font-size:28px; font-weight:500; margin-bottom:6px; }
+  .project p{ color:var(--text-soft); font-size:15px; max-width:560px; }
+  .project .go{ font-family:var(--label); font-size:11px; letter-spacing:0.1em; text-align:right; text-transform:uppercase; color:var(--text-soft); }
+
+  .contact{ text-align:center; padding-bottom:180px; }
+  .contact h2{ font-family:var(--serif); font-size:clamp(30px,4vw,44px); font-style:italic; margin-bottom:20px; }
+  .contact .links{ display:flex; justify-content:center; gap:36px; margin-top:32px; }
+  .contact .links a{ font-family:var(--label); font-size:12px; letter-spacing:0.1em; text-transform:uppercase; color:var(--text); text-decoration:none; border-bottom:1px solid var(--line); padding-bottom:4px; }
+
+  footer{ padding:28px 56px; display:flex; justify-content:space-between; font-family:var(--label); font-size:11px; color:var(--text-soft); border-top:1px solid var(--line); }
+
+  @media (max-width:768px){
+    section, .hero, nav, footer{ padding-left:24px; padding-right:24px; }
+    .panel-dark{ margin:0 -24px; padding:100px 24px; }
+    .stack-grid{ grid-template-columns:1fr 1fr; }
+    .project{ grid-template-columns:1fr; gap:10px; }
+    .headline-block div{ padding:18px 20px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="grid-bg"></div>
+<div class="grid-bg-lg"></div>
+<div class="grid-bg-diag"></div>
+<canvas id="nodeCanvas"></canvas>
+<div class="cursor-ring" id="cursorRing"></div>
+<div class="cursor-dot" id="cursorDot"></div>
+
+<nav>
+  <div class="brand">BC</div>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#work">Work</a></li>
+    <li><a href="#experience">Experience</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<section class="hero" style="padding-top:0;">
+  <div class="hero-jp">居安思危</div>
+  <h1 class="title">Bryan <span class="dim">Chu</span></h1>
+  <div class="eyebrow-script">— Cybersecurity & Informatics —</div>
+  <a href="#work" class="hero-cta">View Work</a>
+  <div class="hero-status">● Open to internships</div>
+</section>
+
+<section id="about" class="about">
+  <div class="divider-label">01 / About</div>
+  <p>Hello, my name is Bryan. I'm a third-year <em>Cybersecurity & Informatics</em> student at UAlbany, and yes, I promise this page is more interesting than that sounds. Most days I'm either studying more about cybersecurity, or trading concepts. I also try to make small tools that actually work, the kind where you can trust what's underneath just as much as what you see on the surface. I also almost always enjoy a conversation about automotive topics too. If you're reading this and happen to be hiring, hey, nice to meet you.</p>
+</section>
+
+<div class="panel-dark">
+ <div class="panel-inner">
+  <div class="divider-label">The Framework</div>
+  <div class="headline-block">
+    <div>Question</div>
+    <div>&nbsp;Verify</div>
+  </div>
+  <p class="quote">Curiosity asks us what can go wrong. Discipline is what makes you check. Most systems don't fail loudly, they fail quietly, usually in the gap between what looks secure and what actually is.</p>
+  <div class="quarter-row">
+    <div class="q">Recon<span>Discover</span></div>
+    <div class="q">Analyze<span>Understand</span></div>
+    <div class="q">Build<span>Apply</span></div>
+    <div class="q">Refine<span>Repeat</span></div>
+  </div>
+  <div class="stack-grid">
+    <div class="stack-item"><div class="k">Languages</div><div class="v">Python · JS · SQL</div></div>
+    <div class="stack-item"><div class="k">Security</div><div class="v">TryHackMe · OSINT</div></div>
+    <div class="stack-item"><div class="k">General Toolkit</div><div class="v">React · Node</div></div>
+    <div class="stack-item"><div class="k">Exploring</div><div class="v">App Security · GRC</div></div>
+  </div>
+ </div>
+</div>
+
+<section id="work">
+  <div class="divider-label">02 / Selected Work</div>
+  <div class="projects">
+    <div class="project">
+      <div class="num">01</div>
+      <div><h3>Password Strength Checker</h3><p>A lightweight tool that scores password strength in real time and estimates crack time, built to make good password habits a little more visible.</p></div>
+      <div class="go">View →</div>
+    </div>
+    <div class="project">
+      <div class="num">02</div>
+      <div><h3>Trade Journal</h3><p>A structured trade-logging tool tracking R:R and plan adherence, built to remove outcome bias and keep me honest about a fixed rule set on every entry.</p></div>
+      <div class="go">View →</div>
+    </div>
+    <div class="project">
+      <div class="num">03</div>
+      <div><h3>This Site</h3><p>Designed and built from scratch: custom animated grid backgrounds, a toggleable audio player, and a full deploy pipeline from local code to a live domain.</p></div>
+      <div class="go">View →</div>
+    </div>
+  </div>
+</section>
+
+<section id="experience">
+  <div class="divider-label">03 / Experience</div>
+  <div class="projects">
+    <div class="project">
+      <div class="num">01</div>
+      <div><h3>Camp Counselor / Program Staff</h3><p>Built full curricula for two youth programs from scratch, a two-week sports activity camp and a four-week tutoring program in Math and English across three grade bands.</p></div>
+      <div class="go"></div>
+    </div>
+    <div class="project">
+      <div class="num">02</div>
+      <div><h3>PR Chair, Himalayan Student Organization</h3><p>Led outreach and communications for the organization's events and membership.</p></div>
+      <div class="go"></div>
+    </div>
+    <div class="project">
+      <div class="num">03</div>
+      <div><h3>Server, Lark St. Poke Bar</h3><p>Customer-facing role balancing speed and accuracy in a high-volume environment.</p></div>
+      <div class="go"></div>
+    </div>
+  </div>
+</section>
+
+<section id="now">
+  <div class="divider-label">04 / Now</div>
+  <div class="about">
+    <p>Right now I'm deep in <em>TryHackMe</em> rooms and chipping away at the Google Cybersecurity Professional Certificate. Hoping it turns into an AppSec or GRC internship next summer.</p>
+  </div>
+</section>
+
+<section id="contact" class="contact">
+  <div class="divider-label" style="justify-content:center;">05 / Contact</div>
+  <h2>Open to internships and interesting problems.</h2>
+  <div class="links">
+    <a href="mailto:bryan@bryanchu.dev">Email</a>
+    <a href="#">LinkedIn</a>
+    <a href="#">GitHub</a>
+  </div>
+</section>
+
+<footer>
+  <span>© 2026 BRYAN CHU</span>
+  <span>BUILT FROM SCRATCH</span>
+</footer>
+
+<div class="music-player" id="musicPlayer">
+  <div class="volume-panel">
+    <input type="range" id="volumeSlider" min="0" max="100" value="40">
+  </div>
+  <div class="music-toggle paused" id="musicToggle">
+    <div class="bars"><span></span><span></span><span></span></div>
+  </div>
+</div>
+<div class="now-playing" id="nowPlaying">Paused</div>
+
+<audio id="bgAudio" src="assets/track.mp3" loop preload="none"></audio>
+
+<script>
+  const canvas = document.getElementById('nodeCanvas');
+  const ctx = canvas.getContext('2d');
+  let W, H;
+  function resizeCanvas(){
+    W = canvas.width = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  }
+  resizeCanvas();
+  window.addEventListener('resize', resizeCanvas);
+
+  const NODE_COUNT = Math.round((window.innerWidth * window.innerHeight) / 22000);
+  const nodes = [];
+  for(let i=0;i<NODE_COUNT;i++){
+    nodes.push({
+      x: Math.random()*W,
+      y: Math.random()*H,
+      vx: (Math.random()-0.5)*0.18,
+      vy: (Math.random()-0.5)*0.18,
+      r: 1.2 + Math.random()*1.6
+    });
+  }
+
+  function isOverDarkPanel(y){
+    const panels = document.querySelectorAll('.panel-dark');
+    for(const p of panels){
+      const rect = p.getBoundingClientRect();
+      if(y >= rect.top && y <= rect.bottom) return true;
+    }
+    return false;
+  }
+
+  function drawNodes(){
+    ctx.clearRect(0,0,W,H);
+    for(let i=0;i<nodes.length;i++){
+      const n = nodes[i];
+      n.x += n.vx; n.y += n.vy;
+      if(n.x < 0) n.x = W; if(n.x > W) n.x = 0;
+      if(n.y < 0) n.y = H; if(n.y > H) n.y = 0;
+
+      const dark = isOverDarkPanel(n.y);
+      const dotColor = dark ? 'rgba(201,138,147,0.75)' : 'rgba(168,95,107,0.6)';
+      const lineColorBase = dark ? '201,138,147' : '107,102,96';
+
+      for(let j=i+1;j<nodes.length;j++){
+        const m = nodes[j];
+        const dx = n.x-m.x, dy = n.y-m.y;
+        const dist = Math.sqrt(dx*dx+dy*dy);
+        if(dist < 150){
+          ctx.strokeStyle = `rgba(${lineColorBase},${0.22 * (1 - dist/150)})`;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(n.x, n.y);
+          ctx.lineTo(m.x, m.y);
+          ctx.stroke();
+        }
+      }
+      ctx.fillStyle = dotColor;
+      ctx.beginPath();
+      ctx.arc(n.x, n.y, n.r, 0, Math.PI*2);
+      ctx.fill();
+    }
+    requestAnimationFrame(drawNodes);
+  }
+  drawNodes();
+
+  // custom cursor: dot follows exactly, ring lags behind, grid shifts subtly toward the mouse
+  const ring = document.getElementById('cursorRing');
+  const dot = document.getElementById('cursorDot');
+  const gLayers = [document.querySelector('.grid-bg'), document.querySelector('.grid-bg-lg'), document.querySelector('.grid-bg-diag')];
+  let mouseX = window.innerWidth/2, mouseY = window.innerHeight/2;
+  let ringX = mouseX, ringY = mouseY;
+
+  window.addEventListener('mousemove', (e) => {
+    mouseX = e.clientX; mouseY = e.clientY;
+    dot.style.left = mouseX + 'px';
+    dot.style.top = mouseY + 'px';
+
+    const nx = (mouseX / window.innerWidth) - 0.5;
+    const ny = (mouseY / window.innerHeight) - 0.5;
+    if(gLayers[0]) gLayers[0].style.transform = `translate(${nx*10}px, ${ny*10}px)`;
+    if(gLayers[1]) gLayers[1].style.transform = `translate(${-nx*22}px, ${-ny*22}px)`;
+    if(gLayers[2]) gLayers[2].style.transform = `translate(${nx*16}px, ${ny*16}px)`;
+  });
+
+  function animateRing(){
+    ringX += (mouseX - ringX) * 0.15;
+    ringY += (mouseY - ringY) * 0.15;
+    ring.style.left = ringX + 'px';
+    ring.style.top = ringY + 'px';
+    requestAnimationFrame(animateRing);
+  }
+  animateRing();
+
+  document.querySelectorAll('a, button, .toggle-btn, input, textarea, select').forEach(el => {
+    el.addEventListener('mouseenter', () => ring.classList.add('hovering'));
+    el.addEventListener('mouseleave', () => ring.classList.remove('hovering'));
+  });
+
+  const audio = document.getElementById('bgAudio');
+  const toggle = document.getElementById('musicToggle');
+  const player = document.getElementById('musicPlayer');
+  const slider = document.getElementById('volumeSlider');
+  const nowPlaying = document.getElementById('nowPlaying');
+  audio.volume = slider.value / 100;
+
+  let isPlaying = false;
+
+  toggle.addEventListener('click', () => {
+    if(isPlaying){
+      audio.pause();
+      toggle.classList.add('paused');
+      nowPlaying.textContent = 'Paused';
+    } else {
+      audio.play().catch(() => {
+        nowPlaying.textContent = 'Add a track to enable audio';
+      });
+      toggle.classList.remove('paused');
+      nowPlaying.textContent = 'Now Playing';
+    }
+    isPlaying = !isPlaying;
+    player.classList.add('expanded');
+    clearTimeout(player._t);
+    player._t = setTimeout(() => player.classList.remove('expanded'), 2000);
+  });
+
+  slider.addEventListener('input', () => {
+    audio.volume = slider.value / 100;
+  });
+</script>
+
+</body>
+</html>
+
